@@ -773,8 +773,11 @@ func (g *schemaGenerator) generateStructType(t *schemas.Type, scope nameScope) (
 	// Checking .Not here because `false` is unmarshalled to .Not = Type{}.
 	if t.AdditionalProperties != nil && t.AdditionalProperties.Not == nil {
 		var (
-			defaultValue any          = nil
-			fieldType    codegen.Type = emptyInterfaceTypeVal
+			defaultValue any          = map[string]any{}
+			fieldType    codegen.Type = codegen.MapType{
+				KeyType:   stringTypeVal,
+				ValueType: emptyInterfaceTypeVal,
+			}
 		)
 
 		if len(t.AdditionalProperties.Type) == 1 {

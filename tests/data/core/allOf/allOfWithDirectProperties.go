@@ -57,7 +57,7 @@ type ComposedWithAllOfAndProperties struct {
 	// DirectField corresponds to the JSON schema field "DirectField".
 	DirectField []string `json:"DirectField,omitempty,omitzero" yaml:"DirectField,omitempty" mapstructure:"DirectField,omitempty"`
 
-	AdditionalProperties interface{} `mapstructure:",remain"`
+	AdditionalProperties map[string]interface{} `mapstructure:",remain"`
 }
 
 // UnmarshalJSON implements json.Unmarshaler.
@@ -73,6 +73,9 @@ func (j *ComposedWithAllOfAndProperties) UnmarshalJSON(value []byte) error {
 	var plain Plain
 	if err := json.Unmarshal(value, &plain); err != nil {
 		return err
+	}
+	if v, ok := raw[""]; !ok || v == nil {
+		plain.AdditionalProperties = map[string]interface{}{}
 	}
 	st := reflect.TypeOf(Plain{})
 	for i := range st.NumField() {
@@ -99,6 +102,9 @@ func (j *ComposedWithAllOfAndProperties) UnmarshalYAML(value *yaml.Node) error {
 	var plain Plain
 	if err := value.Decode(&plain); err != nil {
 		return err
+	}
+	if v, ok := raw[""]; !ok || v == nil {
+		plain.AdditionalProperties = map[string]interface{}{}
 	}
 	st := reflect.TypeOf(Plain{})
 	for i := range st.NumField() {

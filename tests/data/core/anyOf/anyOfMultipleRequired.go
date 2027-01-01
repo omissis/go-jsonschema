@@ -106,7 +106,7 @@ type ComposedWithMultipleRequired struct {
 	// MiddleField corresponds to the JSON schema field "middleField".
 	MiddleField *float64 `json:"middleField,omitempty,omitzero" yaml:"middleField,omitempty" mapstructure:"middleField,omitempty"`
 
-	AdditionalProperties interface{} `mapstructure:",remain"`
+	AdditionalProperties map[string]interface{} `mapstructure:",remain"`
 }
 
 // UnmarshalJSON implements json.Unmarshaler.

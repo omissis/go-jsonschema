@@ -5,12 +5,14 @@ import (
 	"fmt"
 	"testing"
 
+	"github.com/go-viper/mapstructure/v2"
 	"github.com/stretchr/testify/assert"
 
 	testAdditionalProperties "github.com/atombender/go-jsonschema/tests/data/core/additionalProperties"
 	testAllOf "github.com/atombender/go-jsonschema/tests/data/core/allOf"
 	testAnyOf "github.com/atombender/go-jsonschema/tests/data/core/anyOf"
 	test "github.com/atombender/go-jsonschema/tests/data/extraImports/gopkgYAMLv3"
+	testIssue51 "github.com/atombender/go-jsonschema/tests/data/regressions/issue51"
 	testValudationRequiredFields "github.com/atombender/go-jsonschema/tests/data/validation/requiredFields"
 )
 
@@ -406,6 +408,28 @@ func TestJSONUnmarshalAdditionalProperties(t *testing.T) {
 				addProps := target.(*testAdditionalProperties.StringAdditionalProperties).AdditionalProperties
 
 				assert.Equal(t, map[string]string{"property1": "hello", "property2": "world"}, addProps)
+			},
+		},
+		{
+			desc: "boolean true",
+			json: `{
+				"name": "hello world",
+				"extra1": "value1",
+				"extra2": 42
+			}`,
+			target: &testIssue51.Issue51{},
+			assertFn: func(target json.Unmarshaler) {
+				got := target.(*testIssue51.Issue51)
+				assert.Equal(t, map[string]any{"extra1": "value1", "extra2": 42.0}, got.AdditionalProperties)
+
+				var decoded testIssue51.Issue51
+				err := mapstructure.Decode(map[string]any{
+					"name":   "hello world",
+					"extra1": "value1",
+					"extra2": 42,
+				}, &decoded)
+				assert.NoError(t, err)
+				assert.Equal(t, map[string]any{"extra1": "value1", "extra2": 42}, decoded.AdditionalProperties)
 			},
 		},
 	}
