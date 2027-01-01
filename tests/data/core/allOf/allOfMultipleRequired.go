@@ -19,7 +19,7 @@ type ComposedWithMultipleRequired struct {
 	// MiddleField corresponds to the JSON schema field "middleField".
 	MiddleField float64 `json:"middleField" yaml:"middleField" mapstructure:"middleField"`
 
-	AdditionalProperties interface{} `mapstructure:",remain"`
+	AdditionalProperties map[string]interface{} `mapstructure:",remain"`
 }
 
 // UnmarshalJSON implements json.Unmarshaler.
@@ -41,6 +41,9 @@ func (j *ComposedWithMultipleRequired) UnmarshalJSON(value []byte) error {
 	var plain Plain
 	if err := json.Unmarshal(value, &plain); err != nil {
 		return err
+	}
+	if v, ok := raw[""]; !ok || v == nil {
+		plain.AdditionalProperties = map[string]interface{}{}
 	}
 	st := reflect.TypeOf(Plain{})
 	for i := range st.NumField() {
@@ -73,6 +76,9 @@ func (j *ComposedWithMultipleRequired) UnmarshalYAML(value *yaml.Node) error {
 	var plain Plain
 	if err := value.Decode(&plain); err != nil {
 		return err
+	}
+	if v, ok := raw[""]; !ok || v == nil {
+		plain.AdditionalProperties = map[string]interface{}{}
 	}
 	st := reflect.TypeOf(Plain{})
 	for i := range st.NumField() {

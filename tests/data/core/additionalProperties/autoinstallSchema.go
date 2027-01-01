@@ -109,7 +109,7 @@ type AutoinstallSchema struct {
 	// Zdevs corresponds to the JSON schema field "zdevs".
 	Zdevs []AutoinstallSchemaZdevsElem `json:"zdevs,omitempty,omitzero" yaml:"zdevs,omitempty" mapstructure:"zdevs,omitempty"`
 
-	AdditionalProperties interface{} `mapstructure:",remain"`
+	AdditionalProperties map[string]interface{} `mapstructure:",remain"`
 }
 
 type AutoinstallSchemaActiveDirectory struct {
@@ -592,7 +592,7 @@ type AutoinstallSchemaReporting map[string]struct {
 	// Type corresponds to the JSON schema field "type".
 	Type string `json:"type" yaml:"type" mapstructure:"type"`
 
-	AdditionalProperties interface{} `mapstructure:",remain"`
+	AdditionalProperties map[string]interface{} `mapstructure:",remain"`
 }
 
 type AutoinstallSchemaShutdown string
@@ -894,6 +894,9 @@ func (j *AutoinstallSchema) UnmarshalJSON(value []byte) error {
 	if 1 > plain.Version {
 		return fmt.Errorf("field %s: must be >= %v", "version", 1)
 	}
+	if v, ok := raw[""]; !ok || v == nil {
+		plain.AdditionalProperties = map[string]interface{}{}
+	}
 	st := reflect.TypeOf(Plain{})
 	for i := range st.NumField() {
 		delete(raw, st.Field(i).Name)
@@ -925,6 +928,9 @@ func (j *AutoinstallSchema) UnmarshalYAML(value *yaml.Node) error {
 	}
 	if 1 > plain.Version {
 		return fmt.Errorf("field %s: must be >= %v", "version", 1)
+	}
+	if v, ok := raw[""]; !ok || v == nil {
+		plain.AdditionalProperties = map[string]interface{}{}
 	}
 	st := reflect.TypeOf(Plain{})
 	for i := range st.NumField() {

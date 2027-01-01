@@ -13,7 +13,7 @@ type StructWithConstraints struct {
 	// Prop corresponds to the JSON schema field "prop".
 	Prop *float64 `json:"prop,omitempty,omitzero" yaml:"prop,omitempty" mapstructure:"prop,omitempty"`
 
-	AdditionalProperties interface{} `mapstructure:",remain"`
+	AdditionalProperties map[string]interface{} `mapstructure:",remain"`
 }
 
 // UnmarshalJSON implements json.Unmarshaler.
@@ -29,6 +29,9 @@ func (j *StructWithConstraints) UnmarshalJSON(value []byte) error {
 	}
 	if plain.Prop != nil && 0 > *plain.Prop {
 		return fmt.Errorf("field %s: must be >= %v", "prop", 0)
+	}
+	if v, ok := raw[""]; !ok || v == nil {
+		plain.AdditionalProperties = map[string]interface{}{}
 	}
 	st := reflect.TypeOf(Plain{})
 	for i := range st.NumField() {
@@ -55,6 +58,9 @@ func (j *StructWithConstraints) UnmarshalYAML(value *yaml.Node) error {
 	}
 	if plain.Prop != nil && 0 > *plain.Prop {
 		return fmt.Errorf("field %s: must be >= %v", "prop", 0)
+	}
+	if v, ok := raw[""]; !ok || v == nil {
+		plain.AdditionalProperties = map[string]interface{}{}
 	}
 	st := reflect.TypeOf(Plain{})
 	for i := range st.NumField() {
